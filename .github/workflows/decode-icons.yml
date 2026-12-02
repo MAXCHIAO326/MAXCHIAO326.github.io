@@ -13,17 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode PNG icons and commit
+      - name: Decode icons and remove previous folder
         run: |
           set -euo pipefail
-          cd or-board
-          base64 -d apple-touch-icon.png.b64 > apple-touch-icon.png
-          base64 -d icon-1024.png.b64 > icon-1024.png
-          base64 -d favicon-32.png.b64 > favicon-32.png
-          if [ -n "$(git status --porcelain -- *.png)" ]; then
+          DIR=or-p6ox6ahhwp95
+          base64 -d "$DIR/apple-touch-icon.png.b64" > "$DIR/apple-touch-icon.png"
+          base64 -d "$DIR/icon-1024.png.b64" > "$DIR/icon-1024.png"
+          base64 -d "$DIR/favicon-32.png.b64" > "$DIR/favicon-32.png"
+          if [ -d or-board ]; then
+            rm -rf or-board
+          fi
+          if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add apple-touch-icon.png icon-1024.png favicon-32.png
-            git commit -m "Add decoded PNG icons"
+            git add -A
+            git commit -m "Publish decoded icons and drop previous folder"
             git push
           fi
